@@ -1,4 +1,5 @@
 const cardType = "kts-tomorrow-card";
+const refreshInterval = 5 * 60 * 1000;
 
 function collectionDate(timeZone, daysAhead) {
   const local = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric",
@@ -10,22 +11,22 @@ function collectionDate(timeZone, daysAhead) {
 
 class KtsTomorrowCard extends HTMLElement {
   static getStubConfig() {
-    return { entities: [], days_ahead: 1 };
+    return { days_ahead: 1 };
   }
 
   static getConfigForm() {
     return {
       schema: [{
-        name: "entities",
+        name: "calendar",
         required: true,
-        selector: { entity: { multiple: true, filter: [{ domain: "sensor",
-          integration: "kts_ekologie", device_class: "date" }] } },
+        selector: { entity: { filter: [{ domain: "calendar",
+          integration: "kts_ekologie" }] } },
       }, {
         name: "days_ahead",
         selector: { number: { min: 0, max: 30, step: 1, mode: "box" } },
       }],
       computeLabel: ({ name }) => name === "days_ahead"
-        ? "Předstih ve dnech" : "Senzory příštího svozu",
+        ? "Předstih ve dnech" : "Kalendář svozu",
     };
   }
 
@@ -35,12 +36,49 @@ class KtsTomorrowCard extends HTMLElement {
       throw new Error("Předstih musí být celé číslo od 0 do 30 dnů.");
     }
     this.config = { ...config, days_ahead: daysAhead };
+    this.refresh();
     this.render();
   }
 
   set hass(hass) {
     this.homeAssistant = hass;
+    this.refresh();
     this.render();
+  }
+
+  connectedCallback() {
+    this.refresh();
+    this.timer = setInterval(() => this.refresh(), refreshInterval);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this.timer);
+  }
+
+  async refresh() {
+    const hass = this.homeAssistant;
+    const calendar = this.config?.calendar;
+    if (!this.isConnected || !hass || !calendar) return;
+
+    const zone = hass.config.time_zone;
+    const daysAhead = this.config.days_ahead;
+    const start = collectionDate(zone, daysAhead);
+    const end = collectionDate(zone, daysAhead + 1);
+    const key = `${calendar}|${start}`;
+    if (this.schedule?.key === key && Date.now() - this.schedule.requested < refreshInterval) return;
+
+    const schedule = { key, requested: Date.now() };
+    this.schedule = schedule;
+    this.render();
+    try {
+      const query = new URLSearchParams({ start: `${start}T00:00:00`, end: `${end}T00:00:00` });
+      const events = await hass.callApi("GET", `calendars/${encodeURIComponent(calendar)}?${query}`);
+      schedule.names = [...new Set(events.filter((event) => event.start.date === start)
+        .map((event) => event.summary))];
+    } catch {
+      schedule.error = true;
+    }
+    if (this.schedule === schedule) this.render();
   }
 
   getCardSize() {
@@ -68,19 +106,27 @@ class KtsTomorrowCard extends HTMLElement {
 
     const states = entities.map((id) => this.homeAssistant.states[id]);
     const date = collectionDate(this.homeAssistant.config.time_zone, daysAhead);
-    const matches = states.filter((state) => state?.state === date);
+    const calendar = this.config.calendar;
+    const schedule = this.schedule?.key === `${calendar}|${date}` ? this.schedule : undefined;
+    const matches = calendar ? schedule?.names ?? [] : states
+      .filter((state) => state?.state === date)
+      .map((state) => state.attributes.friendly_name ?? state.entity_id);
     if (matches.length) {
       const list = document.createElement("ul");
-      for (const state of matches) {
+      for (const name of matches) {
         const item = document.createElement("li");
-        item.textContent = state.attributes.friendly_name ?? state.entity_id;
+        item.textContent = name;
         list.append(item);
       }
       this.content.append(list);
     }
 
     let message;
-    if (!entities.length) message = "Vyber senzory příštího svozu.";
+    if (calendar) {
+      if (schedule?.error) message = "Kalendář svozu se nepodařilo načíst.";
+      else if (!schedule?.names) message = "Načítám rozpis svozu…";
+      else if (!matches.length) message = "Na tento den není plánovaný svoz.";
+    } else if (!entities.length) message = "Vyber kalendář svozu.";
     else if (states.some((state) => !state || ["unknown", "unavailable"].includes(state.state))) {
       message = "Některé termíny nejsou dostupné.";
     } else if (!matches.length) message = "Na tento den není plánovaný svoz.";
@@ -98,8 +144,8 @@ if (!customElements.get(cardType)) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: cardType,
-    name: "Svoz odpadu",
-    description: "Vypíše plánovaný svoz podle vybraných senzorů KTS a nastaveného předstihu.",
+    name: "Plán svozu odpadu",
+    description: "Vypíše plánovaný svoz podle vybraného kalendáře KTS a nastaveného předstihu.",
     preview: true,
   });
 }

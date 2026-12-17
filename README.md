@@ -32,8 +32,8 @@ Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci H
 Pro výběr karty přímo v editoru přidej jednou zdroj
 `/kts_ekologie/tomorrow-card.js` typu **JavaScript Module** v **Nastavení →
 Dashboardy → Zdroje** (vyžaduje pokročilý režim uživatelského profilu).
-Po obnovení stránky vyber v nabídce karet **Svoz odpadu**
-a vyber senzory své oblasti a předstih v editoru karty (0 = dnes, 1 = zítra, 2 = pozítří).
+Po obnovení stránky vyber v nabídce karet **Plán svozu odpadu**
+a vyber kalendář své oblasti a předstih v editoru karty (0 = dnes, 1 = zítra, 2 = pozítří).
 
 Pro samotný oznam použij [kartu Zítra se sváží](dashboards/tomorrow-collection.yaml).
 Vlož ji jako ruční kartu a v bloku `sensors` uprav ID a názvy podle své oblasti.
