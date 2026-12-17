@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "KTS access",
+        "data": {
+          "token": "Access token"
+        }
+      },
+      "area": {
+        "title": "Select an area",
+        "data": {
+          "area": "Collection area"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Replace KTS token",
+        "data": {
+          "token": "Access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid token",
+      "cannot_connect": "Cannot connect to KTS",
+      "no_areas": "No published areas"
+    },
+    "abort": {
+      "already_configured": "Area already configured",
+      "reauth_successful": "Token updated"
+    }
+  }
+}

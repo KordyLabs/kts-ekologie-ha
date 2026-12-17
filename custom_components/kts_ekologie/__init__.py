@@ -1,0 +1,46 @@
+"""KTS Ekologie integration."""
+
+from datetime import datetime, timedelta
+import logging
+from zoneinfo import ZoneInfo
+
+from homeassistant.const import Platform
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import ApiError, Client, InvalidAuth
+
+PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
+PRAGUE = ZoneInfo("Europe/Prague")
+
+
+async def async_setup_entry(hass, entry):
+    """Load the collection schedule and forward platforms."""
+    client = Client(async_get_clientsession(hass), entry.data["token"])
+
+    async def fetch():
+        today = datetime.now(PRAGUE).date()
+        try:
+            return await client.collections(
+                entry.data["city_id"], today - timedelta(days=31), today + timedelta(days=366)
+            )
+        except InvalidAuth as err:
+            raise ConfigEntryAuthFailed from err
+        except ApiError as err:
+            raise UpdateFailed(str(err)) from err
+
+    coordinator = DataUpdateCoordinator(
+        hass, logging.getLogger(__name__), name=f"KTS {entry.title}",
+        config_entry=entry, update_method=fetch, update_interval=timedelta(hours=12),
+        always_update=False,
+    )
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass, entry):
+    """Unload entities and polling."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
