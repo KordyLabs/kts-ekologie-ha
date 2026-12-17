@@ -1,4 +1,8 @@
 # Changelog
+## 0.1.4
+
+- Rename the card and reminder files and remove redundant dashboard examples.
+- Keep the existing dashboard resource URL working after upgrades.
 
 ## 0.1.3
 
