@@ -2,17 +2,28 @@
 
 from datetime import datetime, timedelta
 import logging
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import ApiError, Client, InvalidAuth
+from .api import DOMAIN, ApiError, Client, InvalidAuth
 
 PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
 PRAGUE = ZoneInfo("Europe/Prague")
+
+
+async def async_setup(hass, config):
+    """Serve the optional dashboard card as a frontend resource."""
+    card_path = Path(__file__).parent / "frontend" / "tomorrow-card.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(f"/{DOMAIN}/tomorrow-card.js", str(card_path), False)
+    ])
+    return True
 
 
 async def async_setup_entry(hass, entry):
