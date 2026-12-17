@@ -1,4 +1,8 @@
 # Changelog
+## 0.1.5
+
+- Use the public KTS API without credentials and remove obsolete tokens from existing configuration entries.
+- Identify requests with a User-Agent and respect Retry-After on HTTP 429.
 ## 0.1.4
 
 - Rename the card and reminder files and remove redundant dashboard examples.
