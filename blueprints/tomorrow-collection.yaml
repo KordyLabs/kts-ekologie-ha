@@ -1,0 +1,46 @@
+blueprint:
+  name: KTS Ekologie – zítřejší svoz
+  description: Pošle jednu zprávu se všemi svozy naplánovanými na zítřek.
+  domain: automation
+  input:
+    calendar:
+      name: Kalendář svozu
+      selector:
+        entity:
+          filter:
+            - integration: kts_ekologie
+              domain: calendar
+    reminder_time:
+      name: Čas upozornění
+      default: "18:00:00"
+      selector:
+        time:
+    notification:
+      name: Akce pro doručení zprávy
+      description: Vyber akci mobilní notifikace. Do zprávy vlož šablonu {{ waste_message }}.
+      selector:
+        action:
+
+mode: single
+variables:
+  collection_calendar: !input calendar
+triggers:
+  - trigger: time
+    at: !input reminder_time
+actions:
+  - action: calendar.get_events
+    target:
+      entity_id: !input calendar
+    data:
+      start_date_time: "{{ (today_at() + timedelta(days=1)).isoformat() }}"
+      end_date_time: "{{ (today_at() + timedelta(days=2)).isoformat() }}"
+    response_variable: agenda
+  - variables:
+      collections: "{{ agenda.get(collection_calendar, {}).get('events', []) }}"
+  - condition: template
+    value_template: "{{ collections | count > 0 }}"
+  - variables:
+      waste_message: >-
+        Zítra se sváží:
+        {{ collections | map(attribute='summary') | unique | join(', ') }}.
+  - sequence: !input notification

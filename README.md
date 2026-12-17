@@ -29,3 +29,12 @@ v manifestu odkazem na veřejné repo. Potom ověřit CI a instalaci přes Marke
 Po přidání oblasti otevři dashboard, zvol **Upravit → Přidat kartu → Ručně**
 a vlož obsah souboru `dashboard-example.yaml`. Nahraď ukázková ID skutečnými
 ID kalendáře a senzorů v detailu integrace. Karta používá vestavěné prvky HA.
+
+## Mobilní upozornění na zítřejší svoz
+
+Blueprint `blueprints/tomorrow-collection.yaml` patří pod
+`blueprints/automation/kts_ekologie/` v konfiguraci HA. Po načtení blueprintu
+z něj vytvoř automatizaci, vyber kalendář oblasti a čas (výchozí je 18:00).
+Jako akci vyber notifikaci pro svůj telefon a do pole zprávy vlož
+`{{ waste_message }}`. Automatizace pošle jednu zprávu, pokud kalendář obsahuje
+alespoň jeden zítřejší svoz. Používá místní čas HA.
