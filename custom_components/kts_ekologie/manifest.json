@@ -1,10 +1,13 @@
 {
   "domain": "kts_ekologie",
   "name": "KTS Ekologie",
-  "codeowners": [],
+  "codeowners": [
+    "@kordys"
+  ],
   "config_flow": true,
-  "documentation": "https://svozodpadu.eu/",
+  "documentation": "https://github.com/kordys/kts-ekologie-ha",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "version": "0.1.0"
+  "issue_tracker": "https://github.com/kordys/kts-ekologie-ha/issues",
+  "version": "0.1.1"
 }

@@ -1,11 +1,17 @@
 # KTS Ekologie pro Home Assistant
 
-Vývojová verze 0.1.0 pro ověření v Home Assistantu 2026.11+. Integrace používá
+Komunitní integrace v Home Assistantu 2026.11+. Integrace používá
 pouze čtecí JSON API KTS. Přidává kalendář celodenních svozů a senzory příštího
 termínu podle druhu odpadu. Plán se obnovuje po 12 hodinách a pokrývá 31 dnů
 zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe/Prague.
 
-## Instalace do testovací instance
+## Instalace přes Marketplace
+
+Po zveřejnění repozitáře otevři [My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=kordys&repository=kts-ekologie-ha&category=integration), přidej vlastní repozitář a nainstaluj integraci. Po restartu přidej **KTS Ekologie** v nastavení zařízení a služeb.
+
+Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci HA a posílá v autorizační hlavičce pouze na svozodpadu.eu. Token nevkládej do hlášení chyb.
+
+## Ruční instalace
 
 1. Rozbal ZIP nebo zkopíruj adresář `custom_components/kts_ekologie` do
    `<aktivní konfigurace HA>/custom_components/kts_ekologie`.
@@ -21,9 +27,6 @@ zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe
 - Zkus znovu přidat stejnou oblast, restart, výpadek sítě a opětovné přihlášení po 401.
 - Pro odinstalaci odeber položku integrace, smaž její složku a restartuj testovací HA.
 
-Před veřejným vydáním potvrdit způsob vydávání tokenů a nahradit dokumentační URL
-v manifestu odkazem na veřejné repo. Potom ověřit CI a instalaci přes Marketplace.
-
 ## Karta na dashboard
 
 Po přidání oblasti otevři dashboard, zvol **Upravit → Přidat kartu → Ručně**
@@ -38,3 +41,10 @@ z něj vytvoř automatizaci, vyber kalendář oblasti a čas (výchozí je 18:00
 Jako akci vyber notifikaci pro svůj telefon a do pole zprávy vlož
 `{{ waste_message }}`. Automatizace pošle jednu zprávu, pokud kalendář obsahuje
 alespoň jeden zítřejší svoz. Používá místní čas HA.
+
+## English
+
+Community integration for the KTS Ekologie waste collection service in the Czech Republic.
+Requires Home Assistant 2026.11+ and a token issued by KTS. Install from Marketplace,
+restart HA, then add **KTS Ekologie**, enter the token and select a collection area.
+The integration provides a read-only calendar and next-collection date sensors.
