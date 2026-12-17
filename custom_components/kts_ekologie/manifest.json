@@ -5,9 +5,9 @@
     "@kordys"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/kordys/kts-ekologie-ha",
+  "documentation": "https://github.com/KordyLabs/kts-ekologie-ha",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/kordys/kts-ekologie-ha/issues",
+  "issue_tracker": "https://github.com/KordyLabs/kts-ekologie-ha/issues",
   "version": "0.1.1"
 }

@@ -7,7 +7,7 @@ zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe
 
 ## Instalace přes Marketplace
 
-Po zveřejnění repozitáře otevři [My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=kordys&repository=kts-ekologie-ha&category=integration), přidej vlastní repozitář a nainstaluj integraci. Po restartu přidej **KTS Ekologie** v nastavení zařízení a služeb.
+Po zveřejnění repozitáře otevři [My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KordyLabs&repository=kts-ekologie-ha&category=integration), přidej vlastní repozitář a nainstaluj integraci. Po restartu přidej **KTS Ekologie** v nastavení zařízení a služeb.
 
 Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci HA a posílá v autorizační hlavičce pouze na svozodpadu.eu. Token nevkládej do hlášení chyb.
 
