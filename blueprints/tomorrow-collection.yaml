@@ -1,6 +1,6 @@
 blueprint:
-  name: KTS Ekologie – zítřejší svoz
-  description: Pošle jednu zprávu se všemi svozy naplánovanými na zítřek.
+  name: KTS Ekologie – upozornění na svoz
+  description: Pošle jednu zprávu se všemi svozy s nastaveným předstihem.
   domain: automation
   input:
     calendar:
@@ -15,6 +15,16 @@ blueprint:
       default: "18:00:00"
       selector:
         time:
+    days_ahead:
+      name: Předstih ve dnech
+      description: 0 znamená dnes, 1 zítra a 2 pozítří.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 1
+          mode: box
     notification:
       name: Akce pro doručení zprávy
       description: Vyber akci mobilní notifikace. Do zprávy vlož šablonu {{ waste_message }}.
@@ -24,6 +34,7 @@ blueprint:
 mode: single
 variables:
   collection_calendar: !input calendar
+  days_ahead: !input days_ahead
 triggers:
   - trigger: time
     at: !input reminder_time
@@ -32,8 +43,8 @@ actions:
     target:
       entity_id: !input calendar
     data:
-      start_date_time: "{{ (today_at() + timedelta(days=1)).isoformat() }}"
-      end_date_time: "{{ (today_at() + timedelta(days=2)).isoformat() }}"
+      start_date_time: "{{ (today_at() + timedelta(days=days_ahead | int)).isoformat() }}"
+      end_date_time: "{{ (today_at() + timedelta(days=(days_ahead | int) + 1)).isoformat() }}"
     response_variable: agenda
   - variables:
       collections: "{{ agenda.get(collection_calendar, {}).get('events', []) }}"
@@ -41,6 +52,7 @@ actions:
     value_template: "{{ collections | count > 0 }}"
   - variables:
       waste_message: >-
-        Zítra se sváží:
+        {% set days = days_ahead | int %}
+        {{ 'Dnes' if days == 0 else 'Zítra' if days == 1 else 'Za ' ~ days ~ (' dny' if days <= 4 else ' dnů') }} se sváží:
         {{ collections | map(attribute='summary') | unique | join(', ') }}.
   - sequence: !input notification
