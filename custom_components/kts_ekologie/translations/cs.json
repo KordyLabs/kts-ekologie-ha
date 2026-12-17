@@ -1,33 +1,18 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Přístup ke KTS",
-        "data": {
-          "token": "Přístupový token"
-        }
-      },
       "area": {
         "title": "Výběr oblasti",
         "data": {
           "area": "Svozová oblast"
         }
-      },
-      "reauth_confirm": {
-        "title": "Výměna tokenu KTS",
-        "data": {
-          "token": "Přístupový token"
-        }
       }
-    },
-    "error": {
-      "invalid_auth": "Neplatný token",
-      "cannot_connect": "Připojení ke KTS se nezdařilo",
-      "no_areas": "Žádné zveřejněné oblasti"
     },
     "abort": {
       "already_configured": "Oblast je již přidaná",
-      "reauth_successful": "Token byl aktualizován"
+      "cannot_connect": "Připojení ke KTS se nezdařilo",
+      "no_areas": "Žádné zveřejněné oblasti",
+      "rate_limited": "API KTS požádalo o pauzu. Zkus to znovu za chvíli."
     }
   }
 }

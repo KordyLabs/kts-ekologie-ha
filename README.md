@@ -9,7 +9,7 @@ zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe
 
 Po zveřejnění repozitáře otevři [My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KordyLabs&repository=kts-ekologie-ha&category=integration), přidej vlastní repozitář a nainstaluj integraci. Po restartu přidej **KTS Ekologie** v nastavení zařízení a služeb.
 
-Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci HA a posílá v autorizační hlavičce pouze na svozodpadu.eu. Token nevkládej do hlášení chyb.
+Veřejné [API KTS](https://svozodpadu.eu/api/openapi) nevyžaduje token. Při aktualizaci integrace se dříve uložený token odstraní a vybraná oblast zůstane nastavená. Při odpovědi HTTP 429 integrace počká podle hlavičky `Retry-After`.
 
 ## Ruční instalace
 
@@ -17,7 +17,7 @@ Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci H
    `<aktivní konfigurace HA>/custom_components/kts_ekologie`.
 2. Restartuj testovací HA. V **Nastavení → Zařízení a služby → Přidat integraci**
    vyber **KTS Ekologie**.
-3. Vlož přístupový token od KTS a vyber oblast. Token zadávej jen v nastavení HA.
+3. Vyber svozovou oblast.
 
 ## Co ověřit
 
@@ -48,6 +48,6 @@ alespoň jeden svoz v cílový den. Používá místní čas HA. Pokud už z dř
 ## English
 
 Community integration for the KTS Ekologie waste collection service in the Czech Republic.
-Requires Home Assistant 2026.11+ and a token issued by KTS. Install from Marketplace,
-restart HA, then add **KTS Ekologie**, enter the token and select a collection area.
+Requires Home Assistant 2026.11+. Install from Marketplace,
+restart HA, then add **KTS Ekologie**, and select a collection area. No token is required.
 The integration provides a read-only calendar and next-collection date sensors.

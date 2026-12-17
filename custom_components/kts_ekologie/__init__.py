@@ -7,12 +7,11 @@ from zoneinfo import ZoneInfo
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import DOMAIN, ApiError, Client, InvalidAuth
+from .api import DOMAIN, ApiError, Client, RateLimited
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
@@ -30,9 +29,25 @@ async def async_setup(hass, config):
     return True
 
 
+def get_client(hass):
+    """Share the API client and rate-limit cooldown across areas and setup flows."""
+    if DOMAIN not in hass.data:
+        hass.data[DOMAIN] = Client(async_get_clientsession(hass))
+    return hass.data[DOMAIN]
+
+
+async def async_migrate_entry(hass, entry):
+    """Remove obsolete credentials without changing the configured area."""
+    if entry.version == 1:
+        data = dict(entry.data)
+        data.pop("token", None)
+        hass.config_entries.async_update_entry(entry, data=data, version=2)
+    return entry.version == 2
+
+
 async def async_setup_entry(hass, entry):
     """Load the collection schedule and forward platforms."""
-    client = Client(async_get_clientsession(hass), entry.data["token"])
+    client = get_client(hass)
 
     async def fetch():
         today = datetime.now(PRAGUE).date()
@@ -40,8 +55,8 @@ async def async_setup_entry(hass, entry):
             return await client.collections(
                 entry.data["city_id"], today - timedelta(days=31), today + timedelta(days=366)
             )
-        except InvalidAuth as err:
-            raise ConfigEntryAuthFailed from err
+        except RateLimited as err:
+            raise UpdateFailed(str(err), retry_after=err.retry_after) from err
         except ApiError as err:
             raise UpdateFailed(str(err)) from err
 

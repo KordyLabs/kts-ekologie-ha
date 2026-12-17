@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from datetime import date
+from math import ceil
+from time import monotonic
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 
@@ -13,8 +15,12 @@ class ApiError(Exception):
     """KTS could not return a valid response."""
 
 
-class InvalidAuth(ApiError):
-    """KTS rejected the token."""
+class RateLimited(ApiError):
+    """KTS asked clients to pause."""
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__("KTS rate limit reached")
+        self.retry_after = retry_after
 
 
 @dataclass(frozen=True)
@@ -30,21 +36,29 @@ class Collection:
 class Client:
     """Fetch schedules using Home Assistant's shared HTTP session."""
 
-    def __init__(self, session: ClientSession, token: str) -> None:
+    def __init__(self, session: ClientSession) -> None:
         self.session = session
-        self.headers = {"Authorization": f"Bearer {token}"}
+        self.retry_at = 0.0
 
     async def _get(self, path, **params):
+        remaining = ceil(self.retry_at - monotonic())
+        if remaining > 0:
+            raise RateLimited(remaining)
         try:
             async with self.session.get(
                 f"{BASE_URL}/{path}",
-                headers=self.headers,
+                headers={"User-Agent": "ha-kts/1.0"},
                 params=params,
                 timeout=ClientTimeout(total=15),
                 allow_redirects=False,
             ) as response:
-                if response.status == 401:
-                    raise InvalidAuth("KTS rejected the token")
+                if response.status == 429:
+                    try:
+                        delay = max(1, int(response.headers.get("Retry-After", "60")))
+                    except ValueError:
+                        delay = 60
+                    self.retry_at = max(self.retry_at, monotonic() + delay)
+                    raise RateLimited(ceil(self.retry_at - monotonic()))
                 if response.status != 200:
                     raise ApiError(f"KTS returned HTTP {response.status}")
                 return await response.json()
