@@ -87,7 +87,7 @@ if (!customElements.get(cardType)) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: cardType,
-    name: "KTS Ekologie – zítřejší svoz",
+    name: "Svoz odpadu zítra",
     description: "Vypíše všechny zítřejší svozy podle vybraných senzorů KTS.",
     preview: true,
   });
