@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Add a configurable collection lead time to the dashboard card and notification blueprint.
+- Rename the card to Plán svozu odpadu and show all collections from the selected calendar.
+
 ## 0.1.2
 
 - Add the selectable Svoz odpadu zítra dashboard card.
