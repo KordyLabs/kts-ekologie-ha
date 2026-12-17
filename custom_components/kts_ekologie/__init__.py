@@ -21,9 +21,11 @@ PRAGUE = ZoneInfo("Europe/Prague")
 
 async def async_setup(hass, config):
     """Serve the optional dashboard card as a frontend resource."""
-    card_path = Path(__file__).parent / "frontend" / "tomorrow-card.js"
+    card_path = Path(__file__).parent / "frontend" / "collection-plan-card.js"
     await hass.http.async_register_static_paths([
-        StaticPathConfig(f"/{DOMAIN}/tomorrow-card.js", str(card_path), False)
+        StaticPathConfig(f"/{DOMAIN}/collection-plan-card.js", str(card_path), False),
+        # Keep existing dashboard resource URLs working after an update.
+        StaticPathConfig(f"/{DOMAIN}/tomorrow-card.js", str(card_path), False),
     ])
     return True
 

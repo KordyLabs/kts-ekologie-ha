@@ -30,28 +30,20 @@ Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci H
 ## Karta na dashboard
 
 Pro výběr karty přímo v editoru přidej jednou zdroj
-`/kts_ekologie/tomorrow-card.js` typu **JavaScript Module** v **Nastavení →
+`/kts_ekologie/collection-plan-card.js` typu **JavaScript Module** v **Nastavení →
 Dashboardy → Zdroje** (vyžaduje pokročilý režim uživatelského profilu).
 Po obnovení stránky vyber v nabídce karet **Plán svozu odpadu**
 a vyber kalendář své oblasti a předstih v editoru karty (0 = dnes, 1 = zítra, 2 = pozítří).
 
-Pro samotný oznam použij [kartu Zítra se sváží](dashboards/tomorrow-collection.yaml).
-Vlož ji jako ruční kartu a v bloku `sensors` uprav ID a názvy podle své oblasti.
-Karta vypíše všechny zítřejší svozy podle dostupných senzorů.
-
-Po přidání oblasti otevři dashboard, zvol **Upravit → Přidat kartu → Ručně**
-a vlož obsah souboru `dashboard-example.yaml`. Nahraď ukázková ID skutečnými
-ID kalendáře a senzorů v detailu integrace. Karta používá vestavěné prvky HA.
-
 ## Mobilní upozornění na zítřejší svoz
 
-Blueprint `blueprints/tomorrow-collection.yaml` patří pod
+Blueprint `blueprints/collection-reminder.yaml` patří pod
 `blueprints/automation/kts_ekologie/` v konfiguraci HA. Po načtení blueprintu
 z něj vytvoř automatizaci, vyber kalendář oblasti, čas (výchozí je 18:00)
 a předstih ve dnech (výchozí je 1 den).
 Jako akci vyber notifikaci pro svůj telefon a do pole zprávy vlož
 `{{ waste_message }}`. Automatizace pošle jednu zprávu, pokud kalendář obsahuje
-alespoň jeden svoz v cílový den. Používá místní čas HA.
+alespoň jeden svoz v cílový den. Používá místní čas HA. Pokud už z dřívějšího blueprintu máš automatizaci, nahraď obsah dříve nahraného souboru pod jeho původním názvem, aby automatizace dál fungovala.
 
 ## English
 
