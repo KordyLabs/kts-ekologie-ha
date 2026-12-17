@@ -23,3 +23,9 @@ zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe
 
 Před veřejným vydáním potvrdit způsob vydávání tokenů a nahradit dokumentační URL
 v manifestu odkazem na veřejné repo. Potom ověřit CI a instalaci přes Marketplace.
+
+## Karta na dashboard
+
+Po přidání oblasti otevři dashboard, zvol **Upravit → Přidat kartu → Ručně**
+a vlož obsah souboru `dashboard-example.yaml`. Nahraď ukázková ID skutečnými
+ID kalendáře a senzorů v detailu integrace. Karta používá vestavěné prvky HA.

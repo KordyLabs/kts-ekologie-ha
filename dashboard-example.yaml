@@ -1,0 +1,23 @@
+type: vertical-stack
+cards:
+  - type: entities
+    title: Nejbližší svoz podle druhu
+    show_header_toggle: false
+    entities:
+      - entity: sensor.holasice_papir_d2d
+        name: Papír
+        icon: mdi:newspaper-variant-outline
+      - entity: sensor.holasice_plast_d2d
+        name: Plast
+        icon: mdi:bottle-soda-outline
+      - entity: sensor.holasice_smesny_komunalni_odpad
+        name: Směsný odpad
+        icon: mdi:trash-can-outline
+      - entity: sensor.holasice_biologicky_rozlozitelny_odpad
+        name: Bioodpad
+        icon: mdi:leaf
+  - type: calendar
+    title: Rozpis svozu
+    initial_view: listWeek
+    entities:
+      - calendar.holasice
