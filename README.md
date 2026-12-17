@@ -29,6 +29,10 @@ Přístupový token vydává KTS Ekologie. Integrace ho ukládá v konfiguraci H
 
 ## Karta na dashboard
 
+Pro samotný oznam použij [kartu Zítra se sváží](dashboards/tomorrow-collection.yaml).
+Vlož ji jako ruční kartu a v bloku `sensors` uprav ID a názvy podle své oblasti.
+Karta vypíše všechny zítřejší svozy podle dostupných senzorů.
+
 Po přidání oblasti otevři dashboard, zvol **Upravit → Přidat kartu → Ručně**
 a vlož obsah souboru `dashboard-example.yaml`. Nahraď ukázková ID skutečnými
 ID kalendáře a senzorů v detailu integrace. Karta používá vestavěné prvky HA.

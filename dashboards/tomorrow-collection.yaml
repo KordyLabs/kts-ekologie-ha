@@ -1,0 +1,19 @@
+type: markdown
+title: Zítra se sváží
+content: |
+  {% set tomorrow = (now().date() + timedelta(days=1)).isoformat() %}
+  {% set sensors = [
+    ('sensor.holasice_papir_d2d', 'Papír'),
+    ('sensor.holasice_plast_d2d', 'Plast'),
+    ('sensor.holasice_smesny_komunalni_odpad', 'Směsný odpad'),
+    ('sensor.holasice_biologicky_rozlozitelny_odpad', 'Bioodpad')
+  ] %}
+  {% for entity, label in sensors if states(entity) == tomorrow %}
+  - **{{ label }}**
+  {% else %}
+  {% if sensors | map(attribute=0) | select("has_value") | list | count == sensors | count %}
+  Zítra není plánovaný svoz.
+  {% else %}
+  Podle dostupných dat zítra žádný svoz nevidím. Některé termíny chybí.
+  {% endif %}
+  {% endfor %}
