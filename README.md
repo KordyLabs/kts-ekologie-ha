@@ -33,7 +33,11 @@ Pro výběr karty přímo v editoru přidej jednou zdroj
 `/kts_ekologie/collection-plan-card.js` typu **JavaScript Module** v **Nastavení →
 Dashboardy → Zdroje** (vyžaduje pokročilý režim uživatelského profilu).
 Po obnovení stránky vyber v nabídce karet **Plán svozu odpadu**
-a vyber kalendář své oblasti a předstih v editoru karty (0 = dnes, 1 = zítra, 2 = pozítří).
+a v editoru vyber kalendář oblasti, vzhled a předstih zvýraznění.
+Vzhledy **Dnes na očích**, **Časová osa** a **Kompaktní seznam** ukazují dnešní
+a nadcházející svozy. Předstih 2 dny zvýrazní dnešek, zítřek a pozítří.
+Za tímto oknem karta ukáže až tři další termíny. Předstih mobilních upozornění
+se nastavuje samostatně v blueprintu.
 
 ## Mobilní upozornění na zítřejší svoz
 
