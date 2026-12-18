@@ -1,4 +1,8 @@
 # Changelog
+## 0.1.6
+
+- Add three selectable card layouts for today and upcoming waste collections.
+- Highlight all collection days within the configured lead window.
 ## 0.1.5
 
 - Use the public KTS API without credentials and remove obsolete tokens from existing configuration entries.
