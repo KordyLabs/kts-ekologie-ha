@@ -1,4 +1,9 @@
 # Changelog
+
+## 1.0.0
+
+- First 1.x release for Home Assistant Marketplace.
+- Add the official My Home Assistant install badge, illustrated card layouts, and setup instructions.
 ## 0.1.6
 
 - Add three selectable card layouts for today and upcoming waste collections.
