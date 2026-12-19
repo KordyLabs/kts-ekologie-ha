@@ -1,57 +1,95 @@
 # KTS Ekologie pro Home Assistant
 
-Komunitní integrace v Home Assistantu 2026.11+. Integrace používá
-pouze čtecí JSON API KTS. Přidává kalendář celodenních svozů a senzory příštího
-termínu podle druhu odpadu. Plán se obnovuje po 12 hodinách a pokrývá 31 dnů
-zpětně a 366 dnů dopředu. Pro ověření nastav časové pásmo HA na Europe/Prague.
+Zjisti, co se dnes sváží a kdy máš přichystat další odpad. Integrace vytvoří
+kalendář svozů pro vybranou oblast KTS a senzory s nejbližším termínem podle
+druhu odpadu. Součástí je karta na dashboard a volitelný blueprint pro mobilní
+upozornění.
 
-## Instalace přes Marketplace
+Vyžaduje **Home Assistant 2026.11 nebo novější**. Používá veřejné
+[API KTS](https://svozodpadu.eu/api/openapi) bez tokenu a rozpis obnovuje
+každých 12 hodin. Svozové termíny jsou celodenní v českém místním čase.
 
-Po zveřejnění repozitáře otevři [My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KordyLabs&repository=kts-ekologie-ha&category=integration), přidej vlastní repozitář a nainstaluj integraci. Po restartu přidej **KTS Ekologie** v nastavení zařízení a služeb.
+<!-- ha-marketplace:exclude-start -->
 
-Veřejné [API KTS](https://svozodpadu.eu/api/openapi) nevyžaduje token. Při aktualizaci integrace se dříve uložený token odstraní a vybraná oblast zůstane nastavená. Při odpovědi HTTP 429 integrace počká podle hlavičky `Retry-After`.
+## Instalace
 
-## Ruční instalace
+[![Otevřít KTS Ekologie v Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=KordyLabs&repository=kts-ekologie-ha&category=integration)
 
-1. Rozbal ZIP nebo zkopíruj adresář `custom_components/kts_ekologie` do
-   `<aktivní konfigurace HA>/custom_components/kts_ekologie`.
-2. Restartuj testovací HA. V **Nastavení → Zařízení a služby → Přidat integraci**
-   vyber **KTS Ekologie**.
-3. Vyber svozovou oblast.
+Tlačítko otevře repozitář v Marketplace na tvé instanci. Pokud ho ještě nemáš
+přidaný, potvrď přidání vlastního repozitáře a vyber **Nainstalovat**.
 
-## Co ověřit
+Při ruční instalaci zkopíruj adresář `custom_components/kts_ekologie` z vydání
+do konfiguračního adresáře Home Assistantu pod `custom_components/`.
 
-- Přidej Holasice a druhou oblast, zkontroluj názvy a termíny proti aplikaci KTS.
-- Ověř celý den bez hodin, dva svozy ve stejný den a datum v senzoru každého druhu.
-- Zkus upozornění večer před svozem pomocí spouštěče kalendáře.
-- Zkus znovu přidat stejnou oblast, restart, výpadek sítě a opětovné přihlášení po 401.
-- Pro odinstalaci odeber položku integrace, smaž její složku a restartuj testovací HA.
+<!-- ha-marketplace:exclude-end -->
 
-## Karta na dashboard
+## Nastavení svozové oblasti
 
-Pro výběr karty přímo v editoru přidej jednou zdroj
-`/kts_ekologie/collection-plan-card.js` typu **JavaScript Module** v **Nastavení →
-Dashboardy → Zdroje** (vyžaduje pokročilý režim uživatelského profilu).
-Po obnovení stránky vyber v nabídce karet **Plán svozu odpadu**
-a v editoru vyber kalendář oblasti, vzhled a předstih zvýraznění.
-Vzhledy **Dnes na očích**, **Časová osa** a **Kompaktní seznam** ukazují dnešní
-a nadcházející svozy. Předstih 2 dny zvýrazní dnešek, zítřek a pozítří.
-Za tímto oknem karta ukáže až tři další termíny. Předstih mobilních upozornění
-se nastavuje samostatně v blueprintu.
+Po instalaci restartuj Home Assistant. V **Nastavení → Zařízení a služby →
+Přidat integraci** vyber **KTS Ekologie** a zvol svozovou oblast. Pro další
+oblast přidej další položku integrace. Při aktualizaci ze starší verze zůstane
+oblast zachovaná a dříve uložený token se odstraní.
 
-## Mobilní upozornění na zítřejší svoz
+## Karta Plán svozu odpadu
 
-Blueprint `blueprints/collection-reminder.yaml` patří pod
+1. V uživatelském profilu zapni **Pokročilý režim**.
+2. V **Nastavení → Dashboardy → Zdroje** přidej
+   `/kts_ekologie/collection-plan-card.js` jako **JavaScript Module** a obnov stránku.
+3. Na dashboardu vyber **Přidat kartu → Plán svozu odpadu**. Nastav kalendář,
+   vzhled a předstih zvýraznění.
+
+Předstih **2 dny** zvýrazní dnešní, zítřejší a pozítřejší svozy. Za tímto
+obdobím karta zobrazí až tři další termíny. Pokud se v jeden den sváží víc
+druhů odpadu, uvidíš je společně.
+
+### Dnes na očích
+
+Dnešní svozy mají největší prostor. Když dnes žádný svoz není, karta zvýrazní
+nejbližší termín.
+
+![Dnes na očích: zvýrazněný dnešní svoz plastu a papíru, pod ním další termíny](docs/images/card-focus.svg)
+
+### Časová osa
+
+Svozy jsou seskupené podle data a seřazené od nejbližšího termínu.
+
+![Časová osa: dnešní a další svozy na svislé ose](docs/images/card-timeline.svg)
+
+### Kompaktní seznam
+
+Datum a druhy odpadu jsou v úsporných řádcích, které zaberou méně místa
+na dashboardu.
+
+![Kompaktní seznam: tři termíny s druhy odpadu v sousedním sloupci](docs/images/card-compact.svg)
+
+Obrázky používají ukázkové termíny.
+
+## Mobilní upozornění
+
+Zkopíruj [blueprint upozornění](blueprints/collection-reminder.yaml) do
 `blueprints/automation/kts_ekologie/` v konfiguraci HA. Po načtení blueprintu
-z něj vytvoř automatizaci, vyber kalendář oblasti, čas (výchozí je 18:00)
-a předstih ve dnech (výchozí je 1 den).
-Jako akci vyber notifikaci pro svůj telefon a do pole zprávy vlož
-`{{ waste_message }}`. Automatizace pošle jednu zprávu, pokud kalendář obsahuje
-alespoň jeden svoz v cílový den. Používá místní čas HA. Pokud už z dřívějšího blueprintu máš automatizaci, nahraď obsah dříve nahraného souboru pod jeho původním názvem, aby automatizace dál fungovala.
+z něj vytvoř automatizaci, vyber kalendář, čas a předstih. Výchozí nastavení
+posílá oznámení v **18:00 den před svozem**. Jako akci vyber notifikaci pro
+svůj telefon a do zprávy vlož `{{ waste_message }}`.
+
+Za jeden den dostaneš jednu zprávu se všemi druhy odpadu. Když se v cílový den
+nic nesváží, žádná zpráva nepřijde. Nastavení upozornění je nezávislé na
+předstihu karty. Při aktualizaci už používaného blueprintu ponech původní
+název souboru v HA, aby se na něj stávající automatizace dál odkazovala.
+
+## Podpora
+
+Chybu nahlas v [GitHub Issues](https://github.com/KordyLabs/kts-ekologie-ha/issues).
+Uveď svozovou oblast, verzi Home Assistantu a očekávaný a zobrazený termín.
 
 ## English
 
 Community integration for the KTS Ekologie waste collection service in the Czech Republic.
-Requires Home Assistant 2026.11+. Install from Marketplace,
-restart HA, then add **KTS Ekologie**, and select a collection area. No token is required.
-The integration provides a read-only calendar and next-collection date sensors.
+Requires Home Assistant 2026.11 or newer. After installation, restart Home Assistant,
+add **KTS Ekologie** under **Settings → Devices & services**, and select a collection
+area. No API token is required.
+
+The integration provides a read-only calendar, date sensors, a dashboard card with
+three layouts, and an optional mobile reminder blueprint. Register
+`/kts_ekologie/collection-plan-card.js` as a JavaScript module under
+**Settings → Dashboards → Resources**, then add **Plán svozu odpadu** to a dashboard.
